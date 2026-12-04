@@ -1,0 +1,25 @@
+// Example 1: Algebra, Systems of Equations, and Symbolic Expressions
+// Demonstrates:
+//   1. Solving linear algebraic constraints (A * x + B = C)
+//   2. Out-of-order dependency resolution
+//   3. Preserving undefined symbolic variables
+
+// Linear equations solved automatically by Mathy's algebraic solver
+3 * x + 6 = 21
+5 * w + (-10) = 35
+
+// Multi-step dependent variables (defined before their dependencies)
+total_output = 2 * x + 4 * w - k
+k = 7
+
+// Quadratic discriminant with concrete coefficients (a*t^2 + b*t + c = 0)
+a = 2
+b = -10
+c = 8
+discriminant = b^2 - 4 * a * c
+root_1 = (-b + discriminant^0.5) / (2 * a)
+root_2 = (-b - discriminant^0.5) / (2 * a)
+
+// Purely symbolic formula with undefined variable 'u'
+symbolic_line = 4 * u + (x - 2) * 3
+

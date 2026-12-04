@@ -1,0 +1,29 @@
+// Example 2: Differential Calculus
+// Demonstrates:
+//   1. Kinematics via repeated differentiation (Position -> Velocity -> Acceleration -> Jerk)
+//   2. Product rule, Quotient rule, and Chain rule
+//   3. Finding a parabola's critical point by solving f'(x_opt) = 0
+
+// 1. Kinematics of a particle: position(t) = 2*t^3 - 9*t^2 + 12*t + 5
+position = 2 * t^3 - 9 * t^2 + 12 * t + 5
+velocity = diff(position, t)
+acceleration = diff(velocity, t)
+jerk = diff(acceleration, t)
+
+// 2. Product Rule: d/dz [ (z^2 + 1) * (3*z - 4) ]
+product_deriv = diff((z^2 + 1) * (3 * z - 4), z)
+
+// 3. Quotient Rule: d/ds [ (s + 2) / (s^2 + 1) ]
+quotient_deriv = diff((s + 2) / (s^2 + 1), s)
+
+// 4. Chain Rule with polynomial & fractional power (square root)
+chain_poly_deriv = diff((2 * q + 5)^3, q)
+chain_sqrt_deriv = diff((q^2 + 9)^0.5, q)
+
+// 5. Optimization: minimize f(x) = 3*x^2 - 18*x + 35
+// Symbolic derivative: f'(x) = 6*x - 18
+f_deriv_symbolic = diff(3 * x^2 - 18 * x + 35, x)
+// Solve critical point 6 * x_opt - 18 = 0
+6 * x_opt + (-18) = 0
+f_minimum = 3 * x_opt^2 - 18 * x_opt + 35
+

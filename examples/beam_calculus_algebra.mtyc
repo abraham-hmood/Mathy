@@ -1,0 +1,29 @@
+// Example 4: Combined Differential Calculus, Integral Calculus, and Algebra
+// Euler-Bernoulli Beam Bending & Support Reaction Equilibrium
+
+// Part A: Uniformly loaded beam (w_0 = 20 N/m, length L = 6 m)
+// Total load W_total = integral of w_0 from 0 to L
+L = 6
+W_total_upper = integrate(20, x_b)
+x_b = 6
+// Symmetry reaction equilibrium: R_A + R_B = W_total, with R_A = R_B => 2 * R_A = 120
+2 * R_A = 120
+
+// Shear V(x) = R_A - integrate(20, x) and Bending Moment M(x) = integrate(V(x), x)
+// Using R_A = 60 symbolically via algebraic solution
+shear_uniform = 60 - integrate(20, x)
+moment_uniform = integrate(60 - 20 * x, x)
+
+// Solve where shear equals zero (maximum bending moment location): 20 * x_peak - 60 = 0
+20 * x_peak + (-60) = 0
+max_bending_moment = 60 * x_peak - 10 * x_peak^2
+
+// Verify Euler-Bernoulli differential relations: dM/dx = V(x), d^2M/dx^2 = -w_0
+check_shear = diff(moment_uniform, x)
+check_load = diff(check_shear, x)
+
+// Part B: Cubic distributed load w(s) = 12*s^2 + 6*s (symbolic calculus chain)
+load_cubic = 12 * s^2 + 6 * s
+shear_cubic = integrate(-12 * s^2 - 6 * s, s)
+moment_cubic = integrate(shear_cubic, s)
+d2M_ds2 = diff(diff(moment_cubic, s), s)

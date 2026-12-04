@@ -1,0 +1,2 @@
+%%include examples/problem2.mtyc
+y = 28 * x + (z / 12)

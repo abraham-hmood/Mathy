@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^bash -lc 'gcc -std=c11 -Wall -Wextra -I src/include src/io/file\\.c src/data/tokens\\.c src/lexicon/lexicon\\.c src/main\\.c -o /tmp/mathy_check && /tmp/mathy_check 2>&1 \\| tail -n 200'$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

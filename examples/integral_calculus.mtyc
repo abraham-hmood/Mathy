@@ -1,0 +1,28 @@
+// Example 3: Integral Calculus & Fundamental Theorem of Calculus
+// Demonstrates:
+//   1. Indefinite polynomial integration
+//   2. Verifying the Fundamental Theorem of Calculus via diff(integrate(...))
+//   3. Integrating an inverse-square force law (negative exponent)
+//   4. Evaluating a definite integral F(b) - F(a) via boundary substitution
+
+// 1. Symbolic polynomial antiderivative
+f_poly = 4 * x^3 - 6 * x^2 + 8 * x - 5
+F_poly = integrate(f_poly, x)
+
+// Fundamental Theorem of Calculus check: d/dx [ integrate(f_poly, x) ] == f_poly
+ftc_verified = diff(F_poly, x)
+
+// 2. Inverse-square force field: F(r) = 120 * r^(-2)
+// Work antiderivative: W(r) = integrate(120 * r^(-2), r) = -120 * r^(-1)
+force_field = 120 * r^(-2)
+potential_antideriv = integrate(force_field, r)
+
+// 3. Definite integral of power curve P(t) = 3*t^2 + 4*t + 10 from t_a = 1 to t_b = 4
+energy_symbolic = integrate(3 * t^2 + 4 * t + 10, t)
+
+E_upper = integrate(3 * t_b^2 + 4 * t_b + 10, t_b)
+E_lower = integrate(3 * t_a^2 + 4 * t_a + 10, t_a)
+t_a = 1
+t_b = 4
+total_energy_delivered = E_upper - E_lower
+

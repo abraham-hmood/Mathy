@@ -1,0 +1,73 @@
+// Theoretical Model: Superfluid Spacetime & Imaginary-Mass Graviton Micro-Black-Hole Threshold
+//
+// Physics Overview:
+//   1. Spacetime is modeled as a quantum Bose-Einstein superfluid condensate with
+//      constituent mass m_sf, number density n_sf, and Gross-Pitaevskii coupling g_int.
+//      Its acoustic/phonon speed c_s equals the speed of light c.
+//   2. A micro-black hole forms at the Compton-Schwarzschild crossover (r_s = lambda_C),
+//      requiring threshold energy E_bh = M_bh * c_s^2.
+//   3. A tachyonic graviton with imaginary mass m_g = i * mu_g (so m_g^2 = -mu_g^2 < 0)
+//      obeys E^2 = p^2 * c_s^2 - mu_g^2 * c_s^4 and travels at v_g > c_s.
+//      In a superfluid medium, exceeding c_s triggers vacuum Cherenkov gravitational radiation.
+//   4. Because tachyonic energy diverges as v_g -> c_s+, reaching radiative energy release
+//      Delta_E_rad = eta * E(v_g) >= E_bh fixes the upper speed bound v_g just above c_s.
+
+// --- 1. Fundamental Physical Constants ---
+hbar = 1.054571817 * 10^(-34)
+G_newton = 6.67430 * 10^(-11)
+c_light = 2.99792458 * 10^8
+
+// --- 2. Spacetime as a Quantum Superfluid ---
+// Healing length xi_sf identified with Planck length l_p
+l_planck = (hbar * G_newton / (c_light^3))^0.5
+m_sf = hbar / (2^0.5 * l_planck * c_light)
+v_sf_cell = l_planck^3
+g_int = m_sf * c_light^2 * v_sf_cell
+
+// Emergent superfluid speed of sound: c_s = sqrt(g_int / (v_sf_cell * m_sf)) == c_light
+c_s = (g_int / (v_sf_cell * m_sf))^0.5
+xi_healing = hbar / (2^0.5 * m_sf * c_s)
+mu_chem = g_int / v_sf_cell
+
+// Symbolic Bogoliubov superfluid dispersion & group velocity dE/dp
+E_bog_sq = c_sf_sym^2 * p_sym^2 + (hbar_sym^2 * p_sym^4) / (4 * m_sf_sym^2)
+v_group_bog = diff(E_bog_sq^0.5, p_sym)
+
+// --- 3. Micro-Black-Hole Formation Threshold (r_s = lambda_C) ---
+M_planck = (hbar * c_s / G_newton)^0.5
+M_micro_bh = (hbar * c_s / (2 * G_newton))^0.5
+r_schwarzschild = (2 * G_newton * M_micro_bh) / (c_s^2)
+lambda_compton = hbar / (M_micro_bh * c_s)
+E_micro_bh = M_micro_bh * c_s^2
+
+// --- 4. Imaginary-Mass Graviton Tachyonic Dispersion & Group Velocity ---
+// Symbolic dispersion: E_tachyon(p) = sqrt(p^2 * c_s^2 - mu_g^2 * c_s^4)
+E_tachyon_sym = (p_tach^2 * c_sf_sym^2 - mu_imag^2 * c_sf_sym^4)^0.5
+v_tachyon_group = diff(E_tachyon_sym, p_tach)
+
+// Radiative Cherenkov energy integral over burst duration tau:
+// Power profile P_rad(t) = 3 * P_0 * t^2  =>  E_rad(tau) = integrate(P_rad, t)
+P_0_num = 1
+E_cherenkov_profile = integrate(3 * P_0_num * tau^2, tau)
+
+// Symbolic required speed v_g for radiative release eta * E(v_g) = E_bh:
+v_graviton_symbolic = c_sf_sym * (1 + (eta_sym * mu_imag * c_sf_sym^2 / E_bh_sym)^2)^0.5
+
+// --- 5. Concrete Numerical Evaluation ---
+// Case A: Heavy Planck/GUT-scale imaginary-mass graviton mode (mu_g_A = 0.1 * M_micro_bh, eta = 1)
+eta_rad = 1.0
+mu_g_A = 0.1 * M_micro_bh
+gamma_inv_A = (eta_rad * mu_g_A * c_s^2) / E_micro_bh
+beta_ratio_A = (1 + gamma_inv_A^2)^0.5
+v_graviton_A = c_s * beta_ratio_A
+excess_speed_A = v_graviton_A - c_s
+
+// Case B: Lighter imaginary-mass graviton (mu_g_B = 10^-20 kg)
+// Uses exact binomial superluminal excess delta_v/c_s = 0.5 * (eta * mu_g * c_s^2 / E_bh)^2
+mu_g_B = 10^(-20)
+ratio_B = (eta_rad * mu_g_B * c_s^2) / E_micro_bh
+fractional_excess_B = 0.5 * ratio_B^2
+speed_excess_B_mps = c_s * fractional_excess_B
+
+// Verification: algebraic consistency check 1 * beta_sq_A + (-1) = gamma_inv_A^2
+1 * beta_sq_check + (-1) = 0.01
