@@ -85,3 +85,5 @@ if pkg-config --exists gtk+-3.0; then
 else
     printf 'gtk+-3.0 not found, skipping mathy-ide build.\n'
 fi
+
+export PATH="$PATH;`pwd`/build"

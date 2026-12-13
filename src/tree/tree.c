@@ -68,6 +68,27 @@ ASTNode *makeFunctionCallNode(Object name, ASTNode *arg1, ASTNode *arg2)
     return node;
 }
 
+ASTNode *makeCallNode(Object name, ASTNode **args, size_t nargs)
+{
+    ASTNode *node = makeInitialTree();
+    if (!node) return NULL;
+    node->type = AST_FUNCTION_CALL;
+    node->value = strdup((String) name);
+    node->args = args;
+    node->nargs = nargs;
+    return node;
+}
+
+ASTNode *makeListNode(ASTNode **items, size_t n)
+{
+    ASTNode *node = makeInitialTree();
+    if (!node) return NULL;
+    node->type = AST_LIST;
+    node->args = items;
+    node->nargs = n;
+    return node;
+}
+
 // -------------------------------------------------------------
 // Parser Implementation
 // -------------------------------------------------------------
@@ -103,6 +124,7 @@ static Boolean matchOperator(Parser *p, const char *op)
 }
 
 static ASTNode *parseExpression(Parser *p);
+static ASTNode *parsePower(Parser *p);
 
 static ASTNode *parsePrimary(Parser *p)
 {
@@ -125,20 +147,58 @@ static ASTNode *parsePrimary(Parser *p)
         if (p->currentToken != NULL && p->currentToken->type == LPAREN)
         {
             p->currentToken = p->currentToken->nextToken; // consume '('
-            ASTNode *arg1 = parseExpression(p);
-            ASTNode *arg2 = NULL;
-            if (p->currentToken != NULL && p->currentToken->type == COMMA)
+            ASTNode **args = NULL;
+            size_t nargs = 0, cap = 0;
+            if (p->currentToken != NULL && p->currentToken->type != RPAREN)
             {
-                p->currentToken = p->currentToken->nextToken; // consume ','
-                arg2 = parseExpression(p);
+                for (;;)
+                {
+                    ASTNode *arg = parseExpression(p);
+                    if (nargs == cap)
+                    {
+                        cap = cap ? cap * 2 : 4;
+                        args = (ASTNode **) realloc(args, cap * sizeof(ASTNode *));
+                    }
+                    args[nargs++] = arg;
+                    if (p->currentToken != NULL && p->currentToken->type == COMMA)
+                    {
+                        p->currentToken = p->currentToken->nextToken;
+                        continue;
+                    }
+                    break;
+                }
             }
             if (p->currentToken != NULL && p->currentToken->type == RPAREN)
             {
                 p->currentToken = p->currentToken->nextToken; // consume ')'
             }
-            return makeFunctionCallNode(tok->tokenValue, arg1, arg2);
+            return makeCallNode(tok->tokenValue, args, nargs);
         }
         return makeVariableNode(tok->tokenValue);
+    }
+
+    if (p->currentToken->type == LBRACKET)
+    {
+        p->currentToken = p->currentToken->nextToken; // consume '['
+        ASTNode **items = NULL;
+        size_t n = 0, cap = 0;
+        while (p->currentToken != NULL && p->currentToken->type != RBRACKET &&
+               p->currentToken->type != TOKEN_EOF)
+        {
+            ASTNode *item = parseExpression(p);
+            if (n == cap)
+            {
+                cap = cap ? cap * 2 : 4;
+                items = (ASTNode **) realloc(items, cap * sizeof(ASTNode *));
+            }
+            items[n++] = item;
+            if (p->currentToken != NULL && p->currentToken->type == COMMA)
+                p->currentToken = p->currentToken->nextToken;
+            else break;
+        }
+        if (p->currentToken != NULL && p->currentToken->type == RBRACKET)
+            p->currentToken = p->currentToken->nextToken;
+        return makeListNode(items, n);
     }
 
     if (p->currentToken->type == LPAREN)
@@ -163,14 +223,11 @@ static ASTNode *parsePrimary(Parser *p)
 
 static ASTNode *parseUnary(Parser *p)
 {
-    if (matchOperator(p, "+"))
-    {
-        ASTNode *operand = parseUnary(p);
-        return makeUnaryNode("+", operand);
-    }
+    if (matchOperator(p, "+")) return parseUnary(p);
     if (matchOperator(p, "-"))
     {
-        ASTNode *operand = parseUnary(p);
+        // -x^2 parses as -(x^2): exponentiation binds tighter than negation.
+        ASTNode *operand = parsePower(p);
         return makeUnaryNode("-", operand);
     }
     return parsePrimary(p);
@@ -250,6 +307,17 @@ static ASTNode *parseExpression(Parser *p)
     {
         ASTNode *right = parseExpression(p);
         return makeBinaryNode("=", left, right);
+    }
+
+    // Comparisons produce relation values (used by decide/prove and friends).
+    static const char *rels[] = { "<=", ">=", "!=", "<", ">" };
+    for (size_t i = 0; i < sizeof(rels) / sizeof(rels[0]); i++)
+    {
+        if (matchOperator(p, rels[i]))
+        {
+            ASTNode *right = parseAdditive(p);
+            return makeBinaryNode((Object) rels[i], left, right);
+        }
     }
 
     return left;
@@ -357,9 +425,14 @@ void printAST(ASTNode *node, int indent)
             printAST(node->right, indent + 1);
             break;
         case AST_FUNCTION_CALL:
-            printf("FunctionCall (%s)\n", (char *) node->value);
-            printAST(node->left, indent + 1);
+            printf("FunctionCall (%s, %zu args)\n", (char *) node->value, node->nargs);
+            for (size_t i = 0; i < node->nargs; i++) printAST(node->args[i], indent + 1);
+            if (node->left) printAST(node->left, indent + 1);
             if (node->right) printAST(node->right, indent + 1);
+            break;
+        case AST_LIST:
+            printf("List (%zu items)\n", node->nargs);
+            for (size_t i = 0; i < node->nargs; i++) printAST(node->args[i], indent + 1);
             break;
         default:
             printf("Unknown AST Node (%d)\n", node->type);

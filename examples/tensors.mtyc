@@ -1,0 +1,6 @@
+# Curvature of the round 2-sphere from its metric g = diag(1, sin(theta)^2).
+# Ricci scalar = 2/R^2 = 2, so Einstein's equation holds in vacuum with Lambda.
+g = metric([[1, 0], [0, sin(theta)^2]])
+ricci(g)
+ricci_scalar(g)
+kretschmann(g)

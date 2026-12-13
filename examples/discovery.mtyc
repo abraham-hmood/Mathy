@@ -1,0 +1,9 @@
+# Conjecture discovery and counterexample falsification.
+# Matrices do not commute: find a witness.
+discover(nmul(x, y), nmul(y, x), matrices, 2)
+
+# The commutative law holds in Z_12 by exhaustive sampling.
+falsify(x + y, y + x, 11)
+
+# Mining relations and e-graph saturation.
+saturate([x + 0, 0 + x, x])

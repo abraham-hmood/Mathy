@@ -1,0 +1,5 @@
+# Every simplification is checkable: prove identities exactly or get a witness.
+prove((x + y)^2 = x^2 + 2*x*y + y^2)
+prove(x^2 - 1 = (x - 1)*(x + 1))
+prove(x^2 = x)
+prove(sin(x)^2 + cos(x)^2 = 1)

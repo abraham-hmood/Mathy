@@ -1,0 +1,14 @@
+// Real-inequality decision, certified bounds, AD and F4.
+decide(x^2 - 2 < 0)
+decide(x^2 + 1 < 0)
+decide(and(x^2 - 2 < 0, x > 3))
+decide(implies(x > 1, x^2 > 1))
+// certified enclosure of x^2 + 1 on [0, 2] and a proved sign
+bounds(x^2 + 1, x, 0, 2)
+sign_on(x^2 + 1, x, -10, 10)
+// reverse-mode gradient and lowered numeric evaluation
+gradrev(x*y^2, [x, y])
+fastval(x^2 + 3*x, x, 2)
+// F4 and F5 Groebner bases
+groebner([x^2 + y^2 - 1, x - y], [x, y], f4)
+groebner([x^2 + y^2 - 1, x - y], [x, y], f5)

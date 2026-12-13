@@ -107,6 +107,34 @@ Token *nextToken(Lexer *lexer)
             return addToken(lexer->tree, newToken(SLASH, (String) "/", (String) "/"));
         case CARET_OPERATOR:
             return addToken(lexer->tree, newToken(OPERATOR, (String) "^", (String) "^"));
+        case '<':
+        {
+            if (lexer->cursor < strlen(lexer->content) && lexer->content[lexer->cursor] == '=')
+            {
+                lexer->cursor++;
+                return addToken(lexer->tree, newToken(OPERATOR, (String) "<=", (String) "<="));
+            }
+            return addToken(lexer->tree, newToken(OPERATOR, (String) "<", (String) "<"));
+        }
+        case '>':
+        {
+            if (lexer->cursor < strlen(lexer->content) && lexer->content[lexer->cursor] == '=')
+            {
+                lexer->cursor++;
+                return addToken(lexer->tree, newToken(OPERATOR, (String) ">=", (String) ">="));
+            }
+            return addToken(lexer->tree, newToken(OPERATOR, (String) ">", (String) ">"));
+        }
+        case '!':
+        {
+            if (lexer->cursor < strlen(lexer->content) && lexer->content[lexer->cursor] == '=')
+            {
+                lexer->cursor++;
+                return addToken(lexer->tree, newToken(OPERATOR, (String) "!=", (String) "!="));
+            }
+            printf("Unrecognized byte: !\n");
+            return NULL;
+        }
         case COMMA_OPERATOR:
             return addToken(lexer->tree, newToken(COMMA, (String) ",", (String) ","));
         default:
@@ -135,6 +163,23 @@ Token *readInteger(Lexer *lexer)
         }
         lexer->cursor += 1;
         cursor = lexer->cursor;
+    }
+
+    // Scientific notation: 1e-3, 2.5E+7.  The exponent sign belongs to the
+    // literal, not to a following binary minus.
+    if (cursor < strlen(lexer->content) &&
+        (lexer->content[cursor] == 'e' || lexer->content[cursor] == 'E'))
+    {
+        Integer look = cursor + 1;
+        if (look < strlen(lexer->content) &&
+            (lexer->content[look] == '+' || lexer->content[look] == '-')) look++;
+        if (look < strlen(lexer->content) && isdigit((unsigned char) lexer->content[look]))
+        {
+            isDecimal = true;
+            cursor = look + 1;
+            while (cursor < strlen(lexer->content) && isdigit((unsigned char) lexer->content[cursor])) cursor++;
+            lexer->cursor = cursor;
+        }
     }
 
     Integer length = lexer->cursor - start;

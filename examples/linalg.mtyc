@@ -1,0 +1,9 @@
+# Exact symbolic linear algebra and spectral theory.
+A = [[2, 1, 0], [1, 2, 0], [0, 0, 3]]
+det(A)
+trace(A)
+charpoly(A, lambda)
+eigen(A)
+inv([[1, 2], [3, 4]])
+lu([[4, 3], [6, 3]])
+rank([[1, 2, 3], [2, 4, 6]])

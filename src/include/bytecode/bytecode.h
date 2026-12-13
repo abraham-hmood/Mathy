@@ -25,6 +25,16 @@ typedef enum
     OP_INTEG = 0x0D,        // pops 1 (expr), [uint16_t var_len, chars...] integrates
     OP_SOLVE_ALL = 0x0E,    // solves all equations / resolves variable dependencies
     OP_PRINT_ENV = 0x0F,    // prints all variables and solved values
+
+    // Exact-arithmetic CAS extensions -------------------------------------
+    OP_PUSH_EXACT = 0x10,   // [uint16_t len, chars...] exact literal (3, 1/3, 0.25)
+    OP_MAKE_LIST  = 0x11,   // [uint16_t count] pops count values into a list
+    OP_CALL       = 0x12,   // [uint16_t len name][uint8_t argc] builtin/function call
+    OP_PRINT      = 0x13,   // pops one value and prints it
+    OP_POP        = 0x14,   // discards the top of the stack
+    OP_MAKE_REL   = 0x15,   // pops rhs,lhs and pushes lhs = rhs as a value
+    OP_MAKE_REL_OP = 0x16,  // [uint16_t len op] pops rhs,lhs and pushes lhs op rhs
+
     OP_HALT = 0xFF          // terminates VM
 } OpCode;
 
